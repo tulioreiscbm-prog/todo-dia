@@ -330,3 +330,18 @@ test('parcelado marcado como custo fixo conta em "fixos", não em "parcelas"', (
   const seg = occ.find((o) => o.refId === 'seg');
   assert.deepEqual([seg.custoFixo, seg.parcela, seg.fatura], [true, [4, 12], '2026-11']);
 });
+
+test('"já recebi" numa compra antiga (parcela 5/12) vale para o mês certo', () => {
+  const meios = [{ id: 'inter-credito', tipo: 'credito', fechamento: 30, vencimento: 7 }];
+  // seguro com 4 parcelas já pagas antes do app; o botão grava o número da parcela da tela (5)
+  const seg = { id: 'f', tipo: 'despesa', desc: 'Seguro da Frontier', valor: 429400, parcelas: 8, parcelaIni: 5, div: 5, data: '2026-10-10', meioId: 'inter-credito', recebidos: { 5: true } };
+  const occ = E.expandir({ meios, itens: [seg], recorrentes: [] }, '2026-11', '2027-06', '2026-12-07');
+  const st = Object.fromEntries(occ.map((o) => [o.comp, [o.parcela[0], o.recebido, o.receber]]));
+  assert.deepEqual(st['2026-11'], [5, true, 42940]);
+  assert.deepEqual(st['2026-12'], [6, false, 42940]);
+  assert.equal(st['2027-03'][1], false); // antes a marca caía aqui, na parcela 9
+  // compra nova (sem parcelas antigas) continua igual
+  const tv = { id: 't', tipo: 'despesa', desc: 'TV', valor: 30000, parcelas: 3, div: 3, data: '2026-10-20', meioId: 'inter-credito', recebidos: { 1: true } };
+  const o2 = E.expandir({ meios, itens: [tv], recorrentes: [] }, '2026-11', '2027-01', '2026-12-07');
+  assert.deepEqual(o2.map((o) => [o.parcela[0], o.recebido]).sort(), [[1, true], [2, false], [3, false]]);
+});

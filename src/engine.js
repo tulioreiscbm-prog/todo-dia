@@ -430,7 +430,8 @@ const Engine = (() => {
           key: n > 1 ? `${it.id}#${k + 1}` : it.id, origem: 'lanc', refId: it.id, tipo: it.tipo,
           desc: it.desc, catId: it.catId, subId: it.subId, meioId: it.meioId, data: dataOc, dataCompra: it.data,
           comp, valor, div, minha, receber: it.tipo === 'ressarcimento' ? valor : valor - minha,
-          recebido: !!(it.recebidos ? it.recebidos[k + 1] : it.recebido),
+          // recebidos é guardado pelo número da parcela que aparece na tela (ex.: 5 em "5/12")
+          recebido: !!(it.recebidos ? it.recebidos[ini + k] : it.recebido),
           fixo: false, parcela: parcelado ? [ini + k, total] : null, parcelaAntiga: ini > 1, fatura: f ? f.ref : null,
           previsto: dataOc > hoje, obs: it.obs || '', espolio: !!it.espolio,
           divCom: divisaoCom(it, div), divNome: div > 1 ? String((it.extras && it.extras.divNome) || '') : '',
